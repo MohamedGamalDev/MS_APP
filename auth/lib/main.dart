@@ -1,17 +1,17 @@
 import 'package:auth/view/doctor_view/doctor_homepage.dart';
 import 'package:auth/view/patient_view/homepage_patient.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 
 import 'package:auth/view/screan/Auth/login.dart';
+import 'package:auth/view/screan/splash_screen.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-await Firebase.initializeApp();
-
+void main() {
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  // إبقاء شاشة البداية الأصلية معروضة لمنع أي وميض أسود حتى يبدأ فلاتر بالرسم
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   runApp(const MyApp());
 }
 
@@ -22,7 +22,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: AuthWrapper(),
+      home: SplashScreen(),
     );
   }
 }

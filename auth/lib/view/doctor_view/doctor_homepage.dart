@@ -5,7 +5,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:auth/view/chatbot/chatbot_fab.dart';
 
-
 // --- الصفحة الرئيسية للطبيب | Dashboard Read Only ---
 class DoctorHomePage extends StatefulWidget {
   const DoctorHomePage({super.key});
@@ -88,7 +87,7 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
                 if (context.mounted) {
                   Navigator.of(context).pushAndRemoveUntil(
                     MaterialPageRoute(builder: (_) => const LoginScreen()),
-                    (route) => false,
+                        (route) => false,
                   );
                 }
               },
@@ -488,15 +487,15 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
                 Expanded(
                   child: patients.isEmpty
                       ? _buildEmptyState(
-                          icon: Icons.inbox_outlined,
-                          title: 'لا توجد بيانات هنا',
-                          subtitle: 'لا يوجد مرضى مطابقين لهذا القسم حالياً.',
-                        )
+                    icon: Icons.inbox_outlined,
+                    title: 'لا توجد بيانات هنا',
+                    subtitle: 'لا يوجد مرضى مطابقين لهذا القسم حالياً.',
+                  )
                       : ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
-                          itemCount: patients.length,
-                          itemBuilder: (context, index) => _buildPatientCard(patients[index]),
-                        ),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
+                    itemCount: patients.length,
+                    itemBuilder: (context, index) => _buildPatientCard(patients[index]),
+                  ),
                 ),
               ],
             ),
@@ -529,12 +528,12 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
           suffixIcon: _searchQuery.isEmpty
               ? null
               : IconButton(
-                  icon: const Icon(Icons.close_rounded, color: _mutedText),
-                  onPressed: () {
-                    _searchController.clear();
-                    setState(() => _searchQuery = '');
-                  },
-                ),
+            icon: const Icon(Icons.close_rounded, color: _mutedText),
+            onPressed: () {
+              _searchController.clear();
+              setState(() => _searchQuery = '');
+            },
+          ),
           filled: true,
           fillColor: Colors.white,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
@@ -781,6 +780,7 @@ class PatientHistoryScreen extends StatelessWidget {
           'Balance': true,
           'Walking': true,
           'FingerToNose': true,
+          'SensorTest': true, // 🔥 تم إضافة السطر ده لفتح اختبار السينسور
         }
       });
 
@@ -1060,7 +1060,10 @@ class PatientHistoryScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        "${entry.value}",
+                        // التعديل هنا: إذا كانت القيمة ماب (مثل نتيجة السينسور)، نعرض منها المسافة
+                        entry.value is Map
+                            ? "${(entry.value as Map)['distance_meters']}م"
+                            : "${entry.value}",
                         style: const TextStyle(
                           color: primary,
                           fontWeight: FontWeight.bold,
@@ -1194,6 +1197,8 @@ class PatientHistoryScreen extends StatelessWidget {
         return 'سرعة المعالجة (SDMT)';
       case 'FSS_Fatigue':
         return 'مستوى الإرهاق (FSS)';
+      case 'Walking_Sensor': // 🔥 تم إضافة السطر ده لترجمة اسم الاختبار الجديد
+        return 'اختبار المشي (GPS)';
       case 'FingerTap_Right':
         return 'نقر اليد اليمنى';
       case 'FingerTap_Left':
