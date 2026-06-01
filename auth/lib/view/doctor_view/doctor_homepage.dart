@@ -792,7 +792,7 @@ class PatientHistoryScreen extends StatelessWidget {
           'Balance': true,
           'Walking': true,
           'FingerToNose': true,
-          'SensorTest': true, // 🔥 تم إضافة السطر ده لفتح اختبار السينسور
+          'SensorTest': true,
         }
       });
 
@@ -1066,17 +1066,10 @@ class PatientHistoryScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-<<<<<<< HEAD
-                        // التعديل هنا: إذا كانت القيمة ماب (مثل نتيجة السينسور)، نعرض منها المسافة
-                        entry.value is Map
-                            ? "${(entry.value as Map)['distance_meters']}م"
-                            : "${entry.value}",
-=======
                         _translateKey(entry.key),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.right,
->>>>>>> 17a694dd7ebcd01c3eab0c7303e50e8ddc6b572c
                         style: const TextStyle(
                           color: dark,
                           fontSize: 14,
@@ -1262,8 +1255,8 @@ class PatientHistoryScreen extends StatelessWidget {
       final parts = <String>[];
 
       if (duration != null) parts.add('${_compactNumber(duration)}s');
-      if (distance != null) parts.add('${_compactNumber(distance)}m');
-      if (score != null) parts.add('Score ${_compactNumber(score)}');
+      if (distance != null) parts.add('${_compactNumber(distance)}م');
+      if (score != null) parts.add('S: ${_compactNumber(score)}');
       if (confidence != null) parts.add('${_compactNumber(confidence)}%');
 
       if (parts.isNotEmpty) return parts.join(' • ');
@@ -1294,8 +1287,8 @@ class PatientHistoryScreen extends StatelessWidget {
         return 'سرعة المعالجة (SDMT)';
       case 'FSS_Fatigue':
         return 'مستوى الإرهاق (FSS)';
-      case 'Walking_Sensor': // 🔥 تم إضافة السطر ده لترجمة اسم الاختبار الجديد
-        return 'اختبار المشي (GPS)';
+      case 'Walking_Sensor':
+        return 'اختبار المشي (GPS / Sensor)';
       case 'FingerTap_Right':
         return 'نقر اليد اليمنى';
       case 'FingerTap_Left':
@@ -1318,8 +1311,6 @@ class PatientHistoryScreen extends StatelessWidget {
         return 'تحليل ثبات الاتزان (Romberg)';
       case 'Tandem_Prediction':
         return 'تحليل نمط السير (Tandem)';
-      case 'Walking_Sensor':
-        return 'بيانات مستشعر المشي';
       default:
         return key;
     }
