@@ -469,7 +469,7 @@ class _PatientHomePageState extends State<PatientHomePage> {
                 
                 _buildLiquidNavItem(
                   icon: Icons.assignment_outlined,
-                  label: 'الاختبارات',
+                  label: 'البروفايل',
                   index: 1,
                 ),
                 _buildLiquidNavItem(
