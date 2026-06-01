@@ -1,9 +1,9 @@
 import 'package:auth/view/doctor_view/doctor_notifications_page.dart';
+import 'package:auth/view/doctor_view/doctor_profile_page.dart';
 import 'package:auth/view/screan/Auth/login.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:auth/view/chatbot/chatbot_fab.dart';
 
 // --- الصفحة الرئيسية للطبيب | Dashboard Read Only ---
 class DoctorHomePage extends StatefulWidget {
@@ -78,6 +78,18 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
           backgroundColor: Colors.white,
           elevation: 0,
           actions: [
+            IconButton(
+              tooltip: 'الملف الشخصي',
+              icon: const Icon(Icons.person_outline_rounded, color: _primaryColor),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const DoctorProfilePage(),
+                  ),
+                );
+              },
+            ),
             _buildNotificationButton(doctorUid),
             IconButton(
               tooltip: 'تسجيل الخروج',
@@ -815,7 +827,6 @@ class PatientHistoryScreen extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: bg,
-        floatingActionButton: const ChatBotFAB(),
         appBar: AppBar(
           backgroundColor: Colors.white,
           elevation: 0,
@@ -1053,33 +1064,29 @@ class PatientHistoryScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: primary.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                    Expanded(
                       child: Text(
+<<<<<<< HEAD
                         // التعديل هنا: إذا كانت القيمة ماب (مثل نتيجة السينسور)، نعرض منها المسافة
                         entry.value is Map
                             ? "${(entry.value as Map)['distance_meters']}م"
                             : "${entry.value}",
+=======
+                        _translateKey(entry.key),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.right,
+>>>>>>> 17a694dd7ebcd01c3eab0c7303e50e8ddc6b572c
                         style: const TextStyle(
-                          color: primary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          color: dark,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          height: 1.3,
                         ),
                       ),
                     ),
-                    const Spacer(),
-                    Text(
-                      _translateKey(entry.key),
-                      style: const TextStyle(
-                        color: dark,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    const SizedBox(width: 12),
+                    _buildResultValueChip(entry.value),
                   ],
                 ),
               );
@@ -1191,6 +1198,96 @@ class PatientHistoryScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildResultValueChip(dynamic value) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: 56,
+        maxWidth: 135,
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: primary.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Text(
+          _formatResultValue(value),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: primary,
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatResultValue(dynamic value) {
+    if (value == null) return '-';
+
+    if (value is num || value is bool) {
+      return value.toString();
+    }
+
+    if (value is String) {
+      final text = value.trim();
+      if (text.isEmpty) return '-';
+      return text.length > 24 ? '${text.substring(0, 24)}...' : text;
+    }
+
+    if (value is Map) {
+      final prediction = value['prediction'] ??
+          value['label'] ??
+          value['status'] ??
+          value['result'];
+
+      if (prediction != null && prediction.toString().trim().isNotEmpty) {
+        return prediction.toString();
+      }
+
+      final duration = value['duration_seconds'] ??
+          value['duration'] ??
+          value['time_seconds'];
+
+      final distance = value['distance'] ??
+          value['distance_meters'] ??
+          value['distance_cm'];
+
+      final score = value['score'] ?? value['total_score'];
+      final confidence = value['confidence'];
+
+      final parts = <String>[];
+
+      if (duration != null) parts.add('${_compactNumber(duration)}s');
+      if (distance != null) parts.add('${_compactNumber(distance)}m');
+      if (score != null) parts.add('Score ${_compactNumber(score)}');
+      if (confidence != null) parts.add('${_compactNumber(confidence)}%');
+
+      if (parts.isNotEmpty) return parts.join(' • ');
+
+      return 'بيانات مسجلة';
+    }
+
+    if (value is List) {
+      return '${value.length} عناصر';
+    }
+
+    final text = value.toString();
+    return text.length > 24 ? '${text.substring(0, 24)}...' : text;
+  }
+
+  String _compactNumber(dynamic value) {
+    final number = num.tryParse(value.toString());
+    if (number == null) return value.toString();
+
+    if (number % 1 == 0) return number.toInt().toString();
+
+    return number.toStringAsFixed(1);
+  }
+
   String _translateKey(String key) {
     switch (key) {
       case 'SDMT_ProcessingSpeed':
@@ -1202,6 +1299,10 @@ class PatientHistoryScreen extends StatelessWidget {
       case 'FingerTap_Right':
         return 'نقر اليد اليمنى';
       case 'FingerTap_Left':
+        return 'نقر اليد اليسرى';
+      case 'Finger_Right':
+        return 'نقر اليد اليمنى';
+      case 'Finger_Left':
         return 'نقر اليد اليسرى';
       case 'HADS_Anxiety':
         return 'مستوى القلق (HADS)';
@@ -1217,6 +1318,8 @@ class PatientHistoryScreen extends StatelessWidget {
         return 'تحليل ثبات الاتزان (Romberg)';
       case 'Tandem_Prediction':
         return 'تحليل نمط السير (Tandem)';
+      case 'Walking_Sensor':
+        return 'بيانات مستشعر المشي';
       default:
         return key;
     }

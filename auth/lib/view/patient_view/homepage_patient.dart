@@ -24,7 +24,7 @@ class PatientHomePage extends StatefulWidget {
 }
 
 class _PatientHomePageState extends State<PatientHomePage> {
-  int _currentIndex = 2;
+  int _currentIndex = 0; // 0 = الرئيسية, 1 = البروفايل
   Map<String, dynamic> testsStatus = {};
   bool canTakeTestGeneral = false;
   bool _isLoading = true;
@@ -138,6 +138,7 @@ class _PatientHomePageState extends State<PatientHomePage> {
   }
 
   void _handleBottomNavigation(int index) {
+    if (_currentIndex == index) return;
     setState(() {
       _currentIndex = index;
     });
@@ -220,7 +221,7 @@ class _PatientHomePageState extends State<PatientHomePage> {
       },
     ];
 
-    final Widget currentPage = _currentIndex == 0
+    final Widget currentPage = _currentIndex == 1
         ? const KeyedSubtree(
       key: ValueKey('profile_page'),
       child: ProfilePage(),
@@ -265,7 +266,7 @@ class _PatientHomePageState extends State<PatientHomePage> {
       List<Map<String, dynamic>> tests,
       ) {
     return SingleChildScrollView(
-      key: ValueKey('tests_home_$_currentIndex'),
+      key: const ValueKey('patient_home_page'),
       padding: const EdgeInsets.only(bottom: 110),
       child: Column(
         children: [
@@ -465,11 +466,7 @@ class _PatientHomePageState extends State<PatientHomePage> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildLiquidNavItem(
-                  icon: Icons.person_outline_rounded,
-                  label: 'الملف',
-                  index: 0,
-                ),
+                
                 _buildLiquidNavItem(
                   icon: Icons.assignment_outlined,
                   label: 'الاختبارات',
